@@ -81,14 +81,18 @@ def plot(data, treated, outcome, controls, path, include_controls):
     plt.close(fig)
 
 
-def regressions(data, treated, outcome):
+def regressions(data, treated, outcome, cluster_by="fips"):
     """Fit Appendix A specifications (1) and (2) with county fixed effects."""
     rows = data.assign(
         t=data["years_from_policy"],
         post=data["post"].astype(int),
         treated=data["treated"].astype(int),
     )
-    cluster = {"groups": rows["fips"].astype("category").cat.codes}
+    if cluster_by not in ("fips", "state"):
+        raise ValueError(f"Unsupported clustering column: {cluster_by}")
+    if rows[cluster_by].isna().any() or rows[cluster_by].nunique() < 2:
+        raise ValueError(f"At least two non-missing {cluster_by} clusters are required")
+    cluster = {"groups": rows[cluster_by].astype("category").cat.codes}
     levels = smf.ols(f"{outcome} ~ C(fips) + post + post:treated", data=rows).fit(cov_type="cluster", cov_kwds=cluster)
     trends = smf.ols(
         f"{outcome} ~ C(fips) + t + t:treated + post + post:treated + post:t + post:t:treated", data=rows

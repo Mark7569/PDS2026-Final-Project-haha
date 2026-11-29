@@ -156,6 +156,30 @@ PR #5 builds on the shared sample fixes in PR #4, which incorporates the D1 and
 population-cutoff changes from PR #6. Review/merge #4 before #5 so the latter's
 remaining diff isolates control selection and regenerated outputs.
 
+## Robustness checks
+
+After building the panel with the default D1 mortality outcome, run:
+
+```bash
+python code/07_robustness.py data/intermediate/analysis_panel.parquet --output-dir outputs
+```
+
+The script uses the same population cutoff, policy windows, and regression
+specifications as `06_analysis.py`. It fits the primary outcome-specific samples
+and a sensitivity sample restricted to counties with observed D1 in every year
+of each seven-year window. Both shipment and mortality regressions use that
+complete-reporting subset. Output in `robustness_results.csv` includes all
+regression contrasts, observation and county counts, and intervals with either
+county- or state-clustered standard errors. The complete-reporting restriction
+changes the sample and does not eliminate selection bias.
+
+The input panel does not record its selected mortality column, so ensure it was
+built with D1 before running this check. Standard confidence intervals use the
+same normal approximation as the primary analysis. Each comparison has only
+six states and one treated state; conventional state-clustering is not a
+reliable solution to few-treated-cluster inference and must be interpreted
+with caution.
+
 ## Workflow
 
 - Work on a feature branch and merge into `main` through a reviewed pull request.
