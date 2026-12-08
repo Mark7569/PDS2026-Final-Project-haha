@@ -180,6 +180,33 @@ six states and one treated state; conventional state-clustering is not a
 reliable solution to few-treated-cluster inference and must be interpreted
 with caution.
 
+## Mortality missing-count bounds
+
+The complete-reporting check cannot tell us what estimates would be if the
+missing counts were available. The following separate sensitivity analysis
+reconstructs the primary seven-year, >=150,000 population samples and verifies
+their D1 counts against the original archive:
+
+```bash
+python code/08_mortality_bounds.py data/intermediate/analysis_panel.parquet \
+  ~/pds-data/US_VitalStatistics.zip --output outputs/mortality_bounds.csv
+```
+
+For each absent D1 row, it conditionally assumes the count is between 0 and 9,
+as described in the course brief. It computes the minimum and maximum possible
+OLS contrast over those intervals, without imputing a count or changing the
+primary analysis. The script refuses to apply those bounds to an explicit
+`Missing` D1 value or a county-year absent from the source. It also checks
+that panel counts match the archive and that the regression design is identified.
+The output includes the observed-sample estimate and conditional bounds for
+the levels and trend-model contrasts. Control states remain fixed.
+
+These are ranges for point estimates, **not confidence intervals**; they do not
+account for sampling uncertainty, invalid suppression assumptions, changing
+control selection, confounding, or the exclusion of smaller counties. Different
+contrasts' endpoints need not correspond to the same missing counts. D1 means
+unintentional drug poisonings (ICD-10 X40-X44), not opioid-specific deaths.
+
 ## Workflow
 
 - Work on a feature branch and merge into `main` through a reviewed pull request.
